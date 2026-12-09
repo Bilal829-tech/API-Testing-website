@@ -1,7 +1,12 @@
 import express from 'express'
 import fs from 'fs'
+import path from 'path'
+import { fileURLToPath } from 'url'
 import cors from 'cors'
 import MOCK_DATA from './MOCK_DATA.json' with { type: 'json' }
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url))
+const DATA_FILE = path.join(__dirname, 'MOCK_DATA.json')
 
 let users = MOCK_DATA
 
@@ -11,7 +16,7 @@ app.use(express.json())
 
 const saveUsers = () => {
   return new Promise((resolve, reject) => {
-    fs.writeFile('MOCK_DATA.json', JSON.stringify(users, null, 2), (err) => {
+    fs.writeFile(DATA_FILE, JSON.stringify(users, null, 2), (err) => {
       if (err) reject(err)
       else resolve()
     })
