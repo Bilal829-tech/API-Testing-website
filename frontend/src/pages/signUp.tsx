@@ -1,68 +1,76 @@
+import { useState } from 'react'
+import type { ChangeEvent, FormEvent } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import toast, { Toaster } from 'react-hot-toast'
+import UserForm from '../components/userForm'
+import { useAuth } from '../context/AuthContext'
 
-import  UserForm  from "../components/userForm"
-import userService from "../services/userServices"
-import toast, { Toaster } from 'react-hot-toast';
-import { useState } from "react"
-import type { ChangeEvent, FormEvent } from "react"
-
-interface user {
-    first_name: string
-    last_name: string
-    email: string
-    gender: string
+interface SignupForm {
+  first_name: string
+  last_name: string
+  email: string
+  password: string
+  gender: string
 }
 
-const  initialleState: user = {
-    first_name: "",
-    last_name: "",
-    email: "",
-    gender: ""
+const initialState: SignupForm = {
+  first_name: '',
+  last_name: '',
+  email: '',
+  password: '',
+  gender: '',
 }
-function SignUP () {
-    const [loading, setLoading] = useState<boolean>(false)
-    const [formData, setFormData] = useState<user>(initialleState)
 
-const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
+function SignUp() {
+  const { signup } = useAuth()
+  const navigate = useNavigate()
+  const [loading, setLoading] = useState(false)
+  const [formData, setFormData] = useState<SignupForm>(initialState)
+
+  const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
     setFormData({
-        ...formData,
-        [e.target.name]: e.target.value
+      ...formData,
+      [e.target.name]: e.target.value,
     })
-}
+  }
 
-const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
-    const fetch = async () => {
-    try{
+    const run = async () => {
+      try {
         setLoading(true)
-       await userService.createUser(formData)
-       toast.success("User Created Successfully")
-        setFormData(initialleState)
-
-    }catch(error){
-        console.log(error)
-    }
-    finally{
-        await new Promise(resolve => setTimeout(resolve, 3000))
+        const user = await signup(formData)
+        toast.success('Account created')
+        navigate(user.role === 'admin' ? '/admin/users' : '/dashboard')
+      } catch (err: unknown) {
+        const message =
+          (err as { response?: { data?: { error?: string } } })?.response?.data
+            ?.error || 'Signup failed'
+        toast.error(message)
+      } finally {
         setLoading(false)
+      }
     }
-    }
-    fetch()
-  
+    run()
+  }
+
+  return (
+    <div className="flex min-h-[80vh] flex-col items-center justify-center gap-4 px-4 py-10">
+      <UserForm
+        formdata={formData}
+        handleChange={handleChange}
+        handleSubmit={handleSubmit}
+        loading={loading}
+        showPassword
+        footer={
+          <p className="signin">
+            Already have an account? <Link to="/login">Sign in</Link>
+          </p>
+        }
+      />
+      <Toaster position="top-center" />
+    </div>
+  )
 }
-    return (
-        <div className="flex flex-col gap-2 justify-center items-center">
-            <h1 className="text-2xl font-bold text-white">Create Your Account</h1>
-           <div className="">
-           <UserForm 
-           formdata={formData}
-           handleChange={handleChange}
-           handleSubmit={handleSubmit}
-           loading={loading}
-           />
-           </div>
-           <Toaster position="top-center"    />
-           
-        </div>
-    )
-}
-export default SignUP
+
+export default SignUp

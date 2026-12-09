@@ -1,8 +1,11 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import Loader from '../components/loader'
+import { useAuth } from '../context/AuthContext'
 
 
 function Home() {
+  const { user } = useAuth()
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
@@ -50,32 +53,19 @@ function Home() {
 
 
             <div className="flex gap-4 mt-8">
+              <Link
+                to={user ? (user.role === 'admin' ? '/admin/users' : '/dashboard') : '/login'}
+                className="rounded-lg bg-blue-600 px-6 py-3 font-semibold transition hover:bg-blue-700"
+              >
+                {user ? 'Go to Dashboard' : 'Start Testing'}
+              </Link>
 
-              <button className="
-                bg-blue-600
-                hover:bg-blue-700
-                px-6
-                py-3
-                rounded-lg
-                font-semibold
-                transition
-              ">
-                Start Testing
-              </button>
-
-
-              <button className="
-                border
-                border-gray-600
-                hover:border-blue-500
-                px-6
-                py-3
-                rounded-lg
-                transition
-              ">
-                Learn More
-              </button>
-
+              <Link
+                to="/signup"
+                className="rounded-lg border border-gray-600 px-6 py-3 transition hover:border-blue-500"
+              >
+                Sign Up
+              </Link>
             </div>
 
           </div>
